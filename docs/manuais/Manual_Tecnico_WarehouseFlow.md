@@ -249,10 +249,29 @@ respectivas Sprints.
 - Tokens expiram em 480 minutos.
 - Cookies são HttpOnly e `SameSite=Lax`.
 - `SECRET_KEY` deve ser aleatório e privado em cada ambiente.
+- O valor padrão de `SECRET_KEY` no `docker-compose.yml` serve apenas para
+  desenvolvimento local. Em qualquer ambiente compartilhado, defina uma chave
+  própria no `.env`.
+- Todas as rotas da API exigem token, exceto `/auth/login`, `/health` e `/`. O
+  teste `tests/test_matriz_permissoes.py` percorre as rotas do OpenAPI e falha se
+  alguma rota privada responder sem token.
+- Perfis (`ADMIN`, `GESTOR`, `OPERADOR`) são validados no backend, por
+  dependências do FastAPI. Resposta 401: sem login ou token inválido/expirado.
+  Resposta 403: perfil sem permissão.
+- Usuário inativo não faz login, e um token já emitido deixa de valer depois que
+  a conta é desativada.
+- E-mail é validado como endereço de e-mail na criação e na edição de usuários, e
+  a senha deve ter de 6 a 72 caracteres.
+- Páginas HTML protegidas redirecionam para `/login` sem sessão; páginas restritas
+  por perfil devolvem 403.
+- A matriz de permissões gerada pelos testes está em `docs/matriz-permissoes.md`.
 
 Verificação de secrets: nenhum `.env` ou chave privada foi encontrado em
 arquivos versionados nesta revisão. O relatório final deve ser atualizado caso
 sejam adicionados novos artefatos.
+
+Em 01/12/2026, também foi conferido que nenhum arquivo `.env` existe no histórico
+do Git e que `.env.example` contém apenas valores de exemplo.
 
 ## 13. Manutenção e evolução
 
