@@ -120,6 +120,14 @@ def auth(client, who):
     return {"Authorization": f"Bearer {token}"}
 
 
+def desativar(who):
+    """Marca o usuário como inativo direto no banco de testes."""
+    db = TestingSession()
+    db.query(models.User).filter(models.User.id == IDS[who]).update({"is_active": False})
+    db.commit()
+    db.close()
+
+
 # ---------------------------------------------------------------------------
 # Login e token
 # ---------------------------------------------------------------------------
@@ -167,7 +175,7 @@ def test_token_expirado_devolve_401(client):
 
 
 # ---------------------------------------------------------------------------
-# /users: só ADMIN
+# /users: listar para qualquer logado, alterar só ADMIN
 # ---------------------------------------------------------------------------
 
 def test_users_sem_token_devolve_401(client):
@@ -439,6 +447,10 @@ def test_logout_apaga_o_cookie(client):
     assert client.get("/inicio", follow_redirects=False).status_code == 303
 
 
+# ---------------------------------------------------------------------------
+# Navegação protegida: URL privada sem login volta para /login
+# ---------------------------------------------------------------------------
+
 @pytest.mark.parametrize("path", [
     "/inicio",
     "/dashboard",
@@ -477,6 +489,11 @@ def test_acesso_direto_movimentacoes_por_perfil(client, who, expected):
     entrar_pela_tela(client, who)
     assert client.get("/relatorios/movimentacoes", follow_redirects=False).status_code == expected
 
+
+# ---------------------------------------------------------------------------
+# Menu lateral
+# ---------------------------------------------------------------------------
+
 def test_menu_lateral_esconde_usuarios_do_operador(client):
     entrar_pela_tela(client, "operador")
     html = client.get("/produtos").text
@@ -489,7 +506,8 @@ def test_menu_lateral_mostra_usuarios_ao_admin(client):
     entrar_pela_tela(client, "admin")
     assert "Usuários" in client.get("/produtos").text
 
-    # ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
 # Validação, usuário inativo e token ausente
 # ---------------------------------------------------------------------------
 
@@ -498,10 +516,7 @@ def test_me_sem_token_devolve_401(client):
 
 
 def test_login_usuario_inativo_e_bloqueado(client):
-    db = TestingSession()
-    db.query(models.User).filter(models.User.id == IDS["operador"]).update({"is_active": False})
-    db.commit()
-    db.close()
+    desativar("operador")
 
     resp = client.post(
         "/auth/login",
@@ -511,11 +526,22 @@ def test_login_usuario_inativo_e_bloqueado(client):
     assert "access_token" not in resp.json()
 
 
+def test_token_de_usuario_desativado_deixa_de_funcionar(client):
+    headers = auth(client, "operador")
+    assert client.get("/auth/me", headers=headers).status_code == 200
+
+    desativar("operador")
+
+    resp = client.get("/auth/me", headers=headers)
+    assert resp.status_code in (401, 403)
+
+
 def test_login_email_invalido_e_rejeitado(client):
     resp = client.post(
         "/auth/login",
         json={"email": "isso-nao-e-email", "password": "admin123"},
     )
+    # a dev responde 400 no lugar do 422 padrão do FastAPI
     assert resp.status_code in (400, 422)
 
 
@@ -544,4 +570,18 @@ def test_evidencia_criar_produto_por_perfil(client, quem, esperado):
         json={"sku": f"EV-{quem}", "name": "Evidência"},
         headers=auth(client, quem),
     )
+    assert resp.status_code == esperado
+
+
+@pytest.mark.parametrize("quem,esperado", [
+    ("admin", 201), ("gestor", 403), ("operador", 403),
+])
+def test_evidencia_criar_usuario_por_perfil(client, quem, esperado):
+    novo = {
+        "name": "Evidência",
+        "email": f"evidencia-{quem}@teste.com",
+        "password": "senha123",
+        "role_id": IDS["role_operador"],
+    }
+    resp = client.post("/users/", json=novo, headers=auth(client, quem))
     assert resp.status_code == esperado
