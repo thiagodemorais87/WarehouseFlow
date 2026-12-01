@@ -1,6 +1,8 @@
 -- Histórico das execuções do motor de otimização (Sprint 07 / Thiago; alinhado Sprint 10 RC).
--- Artefato dedicado + mesmo DDL incluído em schema.sql.
--- Init Docker: 03-optimization_runs.sql (IF NOT EXISTS). ORM também cria via Base.metadata.create_all.
+-- Cópia dedicada do DDL da tabela 11 do schema.sql, para bancos ANTIGOS que não a têm.
+-- NÃO é montado no Docker: o Compose usa só schema.sql (01) e seed.sql (02) no initdb.
+-- A API também cria a tabela ao iniciar (Base.metadata.create_all), com as mesmas colunas e índices.
+-- tests/test_schema_coerente.py garante que este arquivo é idêntico ao trecho do schema.sql.
 
 CREATE TABLE IF NOT EXISTS optimization_runs (
     id SERIAL PRIMARY KEY,
