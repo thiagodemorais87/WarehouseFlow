@@ -394,8 +394,8 @@ jobs:
     name: Deploy staging
     needs: [build, publish]
     if: github.event_name == 'push' && github.ref == 'refs/heads/staging'
-    # Runner self-hosted na VM Debian (registrado com as labels padrão). Nunca roda em pull_request.
-    runs-on: self-hosted
+    # Runner exclusivo da VirtualBox para homologação.
+    runs-on: [self-hosted, Linux, X64, staging-vbox]
     environment: staging
     timeout-minutes: 30
     concurrency:
@@ -454,8 +454,8 @@ jobs:
     name: Deploy production
     needs: [build, publish]
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-    # Mesmo runner self-hosted do staging (labels padrão).
-    runs-on: self-hosted
+    # Runner exclusivo da EC2 para produção.
+    runs-on: [self-hosted, Linux, X64, production-aws]
     # Aprovação obrigatória: configure "Required reviewers" no environment production.
     environment: production
     timeout-minutes: 45

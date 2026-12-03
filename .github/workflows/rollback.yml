@@ -29,7 +29,7 @@ permissions:
 jobs:
   rollback:
     name: Rollback ${{ inputs.environment }}
-    runs-on: self-hosted
+    runs-on: ${{ inputs.environment == 'production' && fromJSON('["self-hosted", "Linux", "X64", "production-aws"]') || fromJSON('["self-hosted", "Linux", "X64", "staging-vbox"]') }}
     # Production herda a aprovação obrigatória do environment.
     environment: ${{ inputs.environment }}
     timeout-minutes: 30
