@@ -186,8 +186,9 @@ docker compose up -d db
 python -m uvicorn app.main:app --app-dir backend --reload
 ```
 
-Este conjunto foi documentado no README e deve ser testado novamente no
-ambiente da equipe.
+Esse modo de desenvolvimento permite executar a API no host e manter o banco
+em container. Para validar o ambiente integrado completo, use o Compose descrito
+na seção seguinte.
 
 ## 10. Docker
 
@@ -208,8 +209,12 @@ docker compose logs db
 docker compose down
 ```
 
-O Compose não foi iniciado nesta etapa; o resultado de Docker/PostgreSQL
-permanece pendente em cada ambiente local.
+Na validação final de 04/12/2026, os três serviços foram iniciados com Docker
+Compose. O PostgreSQL ficou healthy, e a API e o frontend responderam nos
+respectivos endereços. Os fluxos principais foram exercitados com a API ligada
+ao PostgreSQL e pelo navegador. Em outro ambiente, confira o estado dos
+serviços com `docker compose ps` e consulte os logs se algum serviço não ficar
+saudável.
 
 ## 11. Testes
 
@@ -232,13 +237,12 @@ $env:PYTHONPATH = "backend"
 python -m optimization.evidence_flow
 ```
 
-Na verificação geral realizada para esta documentação da Sprint 11, a suíte
-concluiu com **119 aprovados, 1 ignorado e 1 aviso**. O teste direcionado do
-motor realizado nesta Sprint 11 concluiu com **39 aprovados**; o `evidence_flow`
-registrou distância antes `38`, depois `11` e redução aproximada de `71,05%`.
-Esses resultados não representam validação integrada de Docker/PostgreSQL.
-Resultados das etapas anteriores permanecem exclusivamente nos relatórios das
-respectivas Sprints.
+Como marco histórico da Sprint 11, a suíte concluiu com **119 aprovados e 1
+ignorado**; o teste direcionado do motor concluiu com **39 aprovados**. Na
+validação final de 04/12/2026, `python -m pytest -q` concluiu com **243
+aprovados, 66 ignorados e 1 aviso de depreciação**, junto à execução integrada
+do Compose com PostgreSQL, API e frontend. O fluxo de demonstração do motor
+registrou distância de `38` para `11`, redução aproximada de `71,05%`.
 
 ## 12. Segurança
 
@@ -285,6 +289,7 @@ do Git e que `.env.example` contém apenas valores de exemplo.
 
 ## 14. Considerações finais
 
-Docker, PostgreSQL e validação visual em navegador real continuam pendentes
-neste ambiente. Resultados de validação e bloqueios estão registrados nos
-relatórios próprios de cada etapa.
+A entrega final foi validada com Docker Compose, PostgreSQL, API, frontend,
+suíte automatizada e navegação real no navegador. Os resultados detalhados e as
+evidências estão no relatório consolidado das Sprints 1 a 12 e no diretório
+`docs/evidencias/entrega_final/`.

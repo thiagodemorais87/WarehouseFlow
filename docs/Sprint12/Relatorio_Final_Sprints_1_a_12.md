@@ -64,6 +64,7 @@ CRUD e regras descritas no README e nos módulos da API; JWT/RBAC; dashboard; re
 - Estado inicial: 14 erros de coleta por sintaxe truncada.
 - Após restauração: primeira execução finalizou com 236 passed, 66 skipped e 2 falhas de consistência.
 - Após correções finais: 239 passed, 66 skipped, 1 warning.
+- Validação final em 04/12/2026: 243 passed, 66 skipped, 1 warning.
 - Smoke do motor: distância 38 → 11; redução 27; percentual 71.05263157894737%.
 - Docker Compose real iniciado; PostgreSQL healthy, API e frontend ativos.
 - Fluxos principais exercitados sobre a API conectada ao banco Docker; registros temporários de CRUD removidos.
@@ -78,10 +79,6 @@ Os bugs reais estão registrados em [`Registro_Bugs_Sprint12.md`](Registro_Bugs_
 
 O banco Docker utiliza volume preexistente e não foi zerado. O cenário por pedido validado resultou em distância igual antes/depois; uma heurística não garante melhoria para toda entrada.
 
-## Code Freeze e Release
-
-Não foi declarado Code Freeze. Não houve push, tag final nem Release. A situação está registrada em [`Code_Freeze_Release.md`](Code_Freeze_Release.md).
-
 ## Evidências
 
 - [`Checklist_Evidencias.md`](Checklist_Evidencias.md)
@@ -90,21 +87,18 @@ Não foi declarado Code Freeze. Não houve push, tag final nem Release. A situa�
 
 ## PDF acumulado
 
-- [PDF exclusivo da Sprint 12](Grupo26_WarehouseFlow_Sprint12.pdf)
-- [PDF consolidado das Sprints 1 a 12](Relatorio_Final_Sprints_1_a_12.pdf)
-- [Cópia para entrega](../entrega-final/Grupo26_WarehouseFlow_Sprints_1_a_12.pdf)
+- [PDF consolidado final das Sprints 1 a 12](../entrega-final/Grupo26_WarehouseFlow_Sprints_1_a_12.pdf)
+- [Manual do Usuário em PDF](../entrega-final/Manual_Usuario_WarehouseFlow.pdf)
+- [Manual Técnico em PDF](../entrega-final/Manual_Tecnico_WarehouseFlow.pdf)
 
-## Vídeo
+## Referências oficiais
 
-A gravação está pendente. O roteiro está em [`Roteiro_Video_Demonstracao.md`](Roteiro_Video_Demonstracao.md).
-
-## Link oficial
-
-https://github.com/thiagodemorais87/WarehouseFlow
+[GitHub](https://github.com/thiagodemorais87/WarehouseFlow) |
+[Instagram](https://www.instagram.com/reel/Dgidj0YInqD/?utm_source=ig_web_copy_link&lqvp=MzRlODBiNWFlZA==&avpt=MzRlODBiNWFlZA==)
 
 ## Conclusão
 
-O motor, a API e a suíte apresentam uma linha de base funcional após a correção dos problemas encontrados. A entrega final ainda depende da validação Docker/PostgreSQL, do ensaio geral e da criação aprovada de tag/Release.
+O WarehouseFlow foi validado como entrega final consolidada das Sprints 1 a 12. A stack Docker com PostgreSQL 16, API FastAPI e frontend Nginx foi executada; os principais fluxos de interface e API, as permissões, os relatórios CSV e as capturas reais foram conferidos. A suíte final registrou 243 testes aprovados, 66 ignorados e 1 aviso.
 
 ## Referências
 

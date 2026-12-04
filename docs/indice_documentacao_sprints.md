@@ -1,7 +1,8 @@
-# Índice consolidado — Sprints 1 a 11
+# Índice consolidado — Sprints 1 a 12
 
-Este índice preserva os documentos existentes e identifica a versão principal
-da documentação por Sprint. Não substitui os PDFs anteriores.
+Este índice reúne os registros das Sprints 1 a 12 e aponta para os materiais
+consolidados da entrega final. Os documentos anteriores permanecem como
+histórico de cada etapa.
 
 ## Sprint 1 — Planejamento
 
@@ -67,36 +68,34 @@ da documentação por Sprint. Não substitui os PDFs anteriores.
 - **Objetivos:** testes funcionais, correções, navegação, permissões e docs.
 - **Documentos:** [Matriz formal](sprint-9/matriz_testes_sprint9.md),
   [Relatório](sprint-9/relatorio_execucao_sprint9.md),
-  [Bugs](sprint-9/bugs_sprint9.md),
+  [Bugs corrigidos](sprint-9/bugs_sprint9.md),
   [Navegação e permissões](sprint-9/testes_navegacao_permissoes.md),
-  [Dificuldades e próximos passos](sprint-9/dificuldades_e_proximos_passos.md),
   [Evidências](sprint-9/evidencias),
   [PDF acumulado 1–9](Documentacao Sprints 1 a 9.pdf).
 
-## Sprint 10 — Release Candidate
+## Sprint 10 — Integração e validação
 
 - **Prazo:** 14/11/2026
-- **Objetivos:** estabilidade, interface/DB finais, APIs e README.
-- **Documentos:** [Relatório RC](sprint-10/relatorio_rc_sprint10.md),
-  [MER final](sprint-10/mer-final.md),
+- **Objetivos:** estabilidade, integração da interface e do banco, APIs e documentação.
+- **Documentos:** [MER do projeto](sprint-10/mer-final.md),
   [Matriz de otimização](sprint-10/matriz_otimizacao_sprint10.md),
-  [Evidências](sprint-10/evidencias),
-  [PDF RC](Grupo26_WarehouseFlow_Sprint10_RC.pdf).
+  [Evidências](sprint-10/evidencias).
 
-## Sprint 11 — Preparação para entrega
+## Sprint 11 — Otimização e documentação
 
 - **Prazo:** 21/11/2026
-- **Objetivos:** manuais, consolidação, code review e organização.
-- **Documentos:** [Planejamento](sprint-11/planejamento_sprint11.md),
+- **Objetivos:** evolução do motor, consolidação dos manuais e organização da documentação.
+- **Documentos:**
   [Manual do Usuário](manuais/Manual_do_Usuario_WarehouseFlow.md),
   [Manual Técnico](manuais/Manual_Tecnico_WarehouseFlow.md),
   [Relatório do motor](sprint-11/relatorio_evidencias_otimizacao.md),
-  [Evidências](sprint-11/evidencias),
-  [Entrega final em PDF](entrega-final/Grupo26_WarehouseFlow_Sprint11.pdf).
+  [Evidências](sprint-11/evidencias).
 
-## Versões duplicadas
+## Sprint 12 — Validação final
 
-Os PDFs antigos são mantidos para preservar o histórico. Na ausência de uma
-revisão posterior, o PDF acumulado mais recente não substitui automaticamente
-um relatório por Sprint. O PDF final de Sprint 11 deve ser usado como entrega
-agregada, sem apagar os artefatos anteriores.
+- **Data:** 04/12/2026
+- **Escopo:** validação da stack Docker, PostgreSQL, API, interface, permissões e testes; consolidação das evidências e dos documentos.
+- **Documentos:** [Relatório de fechamento](Sprint12/Relatorio_Final_Sprints_1_a_12.md),
+  [Evidências da validação](Sprint12/evidencias),
+  [Relatório final consolidado — Sprints 1 a 12](entrega-final/Grupo26_WarehouseFlow_Sprints_1_a_12.pdf),
+  [Materiais da entrega final](entrega-final).

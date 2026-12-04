@@ -6,7 +6,7 @@ Sistema inteligente para gerenciamento e otimização de operações em armazén
 
 https://www.figma.com/design/uGceagehdqafcFckYSlWZY/Sem-t%C3%ADtulo?node-id=5-569&t=kWlwVzC0cuJRlaCp-1
 
-### Documentação oficial (sprints)
+### Documentação do projeto e histórico das Sprints
 
 * [Proposta — problema → solução + métricas](docs/proposta.md)
 * [Cronograma oficial — 12 sprints, datas e funcionalidades](docs/cronograma.md)
@@ -14,15 +14,16 @@ https://www.figma.com/design/uGceagehdqafcFckYSlWZY/Sem-t%C3%ADtulo?node-id=5-56
 * [Referência atual da API](docs/Api-doc.md)
 * [Manual do Usuário](docs/manuais/Manual_do_Usuario_WarehouseFlow.md)
 * [Manual Técnico](docs/manuais/Manual_Tecnico_WarehouseFlow.md)
-* [Índice consolidado das Sprints 1–11](docs/indice_documentacao_sprints.md)
-* [Planejamento da Sprint 11](docs/sprint-11/planejamento_sprint11.md)
-* [Entrega final da Sprint 11](docs/entrega-final/Grupo26_WarehouseFlow_Sprint11.pdf)
-* [PDF exclusivo da Sprint 11](docs/entrega-final/Grupo26_WarehouseFlow_Sprint11_exclusiva.pdf)
+* [Índice de documentação das Sprints 1–12](docs/indice_documentacao_sprints.md)
+* [Relatório consolidado final — Sprints 1–12](docs/entrega-final/Grupo26_WarehouseFlow_Sprints_1_a_12.pdf)
 * [Matriz formal dos testes da Sprint 09](docs/sprint-9/matriz_testes_sprint9.md)
 * [Testes de navegação e permissões da Sprint 09](docs/sprint-9/testes_navegacao_permissoes.md)
-* [Dificuldades e próximos passos da Sprint 09](docs/sprint-9/dificuldades_e_proximos_passos.md)
-* [Relatório da Sprint 10 — Release Candidate](docs/sprint-10/relatorio_rc_sprint10.md)
-* [PDF acumulado Sprints 1–10 — Release Candidate](docs/Grupo26_WarehouseFlow_Sprint10_RC.pdf)
+* [Relatório final consolidado — Sprints 01–12](docs/entrega-final/Relatorio_Final_Sprints_01_a_12.pdf)
+* [Manual do Usuário — PDF final](docs/entrega-final/Manual_Usuario_WarehouseFlow.pdf)
+* [Manual Técnico — PDF final](docs/entrega-final/Manual_Tecnico_WarehouseFlow.pdf)
+* [Matriz dos testes — Excel](docs/entrega-final/Matriz_Testes_WarehouseFlow.xlsx)
+* [Matriz de funcionalidades e permissões — Excel](docs/entrega-final/Matriz_Funcionalidades_e_Permissoes.xlsx)
+* [Evidências reais da entrega final](docs/evidencias/entrega_final/)
 * [Repositório oficial no GitHub](https://github.com/thiagodemorais87/WarehouseFlow)
 
 ---
@@ -260,42 +261,17 @@ Documentação completa: [docs/optimization.md](docs/optimization.md).
 
 ## 📊 Status do projeto
 
-**Sprint 10 — Release Candidate (documentação e testes).** O repositório
-contém JWT/RBAC, módulos de produtos/estoque/posições, pedidos e tarefas,
-dashboard, relatórios com CSV e motor de picking NN + 2-opt. A administração
-de usuários está disponível pela API e pela tela `/usuarios`, protegida para `ADMIN`.
+O WarehouseFlow está concluído e documentado para as Sprints 1 a 12. A
+validação final de 04/12/2026 foi executada com Docker Compose, PostgreSQL 16,
+FastAPI e Nginx.
 
-Na validação local de 13/11/2026, a API e as páginas foram exercitadas contra
-uma base SQLite descartável. O Pytest concluiu com **101 passed, 2 skipped**.
-O Swagger/OpenAPI respondeu em `/docs` e `/openapi.json`. O Compose foi
-validado estaticamente, mas não iniciado: o daemon Docker não estava
-disponível; portanto a integração real com PostgreSQL e Nginx permanece
-pendente. Evidências e ressalvas: [relatório RC](docs/sprint-10/relatorio_rc_sprint10.md).
-
-O cronograma mantém Sprints 11 e 12 planejadas: manuais/code review e
-preparação da versão final, code freeze e ensaio, respectivamente. Consulte o
-[cronograma oficial](docs/cronograma.md).
-
-Na preparação da Sprint 11, a suíte completa foi executada em 19/11/2026:
-**119 aprovados, 1 ignorado e 1 aviso de depreciação**. O PDF acumulado único
-foi gerado e validado: [Sprint 11 — entrega final](docs/entrega-final/Grupo26_WarehouseFlow_Sprint11.pdf).
-
-Na validação da Sprint 12 em 27/11/2026, foram restaurados o endpoint CSV e
-o arquivo de relatório que estavam truncados, atualizada a cobertura do seed e
-removida uma montagem duplicada do DDL no Compose. A compilação passou e o
-Pytest concluiu com **239 aprovados, 66 ignorados e 1 aviso de depreciação**.
-Docker Desktop foi iniciado e os três serviços do Compose executados: PostgreSQL
-healthy, API e frontend acessíveis. Os fluxos principais foram exercitados pela
-API real ligada ao PostgreSQL e pelo navegador. A rota de demonstração reduziu
-38 para 11 (71,0526%); a rota por pedido validada reduziu 14 para 14, cenário
-válido sem melhoria. As capturas reais estão em [evidências da Sprint 12](docs/Sprint12/evidencias/).
-Não houve commit, Code Freeze, tag final, Release ou push nesta etapa.
-Entregáveis da Sprint 12: [Relatório](docs/Sprint12/Relatorio_Sprint12.md),
-[Bugs](docs/Sprint12/Registro_Bugs_Sprint12.md),
-[Ensaio](docs/Sprint12/Checklist_Ensaio_Geral.md) e
-[Relatório final consolidado](docs/Sprint12/Relatorio_Final_Sprints_1_a_12.md).
-PDFs: [Sprint 12 exclusivo](docs/Sprint12/Grupo26_WarehouseFlow_Sprint12.pdf) e
-[acumulado das Sprints 1 a 12](docs/entrega-final/Grupo26_WarehouseFlow_Sprints_1_a_12.pdf).
+- **Pytest:** 243 aprovados, 66 ignorados e 1 aviso.
+- **Serviços:** PostgreSQL healthy; API e frontend ativos.
+- **Verificações:** login, módulos operacionais, RBAC, relatórios CSV, Swagger
+  e capturas reais no navegador.
+- **Entrega consolidada:** [Relatório final em PDF](docs/entrega-final/Grupo26_WarehouseFlow_Sprints_1_a_12.pdf),
+  [Manual do Usuário em PDF](docs/entrega-final/Manual_Usuario_WarehouseFlow.pdf)
+  e [auditoria da entrega](docs/entrega-final/AUDITORIA_ENTREGA_FINAL.md).
 
 ---
 
@@ -499,7 +475,7 @@ Incluindo:
 * [Cronograma com sprints semanais e datas](docs/cronograma.md);
 * [Motor de otimização](docs/optimization.md);
 * [Referência da API](docs/Api-doc.md) e Swagger em `http://127.0.0.1:8000/docs`;
-* [Relatório da Sprint 10 — Release Candidate](docs/sprint-10/relatorio_rc_sprint10.md);
+* [Índice consolidado das Sprints 1–12](docs/indice_documentacao_sprints.md);
 * Requisitos e PDF da Sprint 01;
 * Banco de dados;
 * Documentação técnica.
