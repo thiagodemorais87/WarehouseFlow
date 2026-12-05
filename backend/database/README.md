@@ -11,7 +11,7 @@ backend/database/
 ├── schema.sql              # DDL OFICIAL (único usado pelo Compose): 11 tabelas, chaves, CHECKs e relacionamentos
 ├── seed.sql                # Dados de demonstração determinísticos e idempotentes (inclui optimization_runs)
 ├── optimization_runs.sql   # Cópia dedicada do DDL do histórico, para bancos antigos (idêntica ao trecho do schema)
-├── migrations/             # Ajustes para bancos já existentes (001 constraints, 002 alinhamento do schema)
+├── migrations/             # Ajustes idempotentes para bancos existentes (001 constraints, 002 is_active, 003 volume)
 └── README.md               # Documentação do modelo de dados e instruções
 ```
 
@@ -64,7 +64,7 @@ O banco foi projetado no **PostgreSQL** para suportar a gestão operacional de a
 | `name` | VARCHAR(150) | NOT NULL | Nome do produto |
 | `description` | TEXT | NULL | Descrição detalhada |
 | `weight` | DECIMAL(10,2) | NULL | Peso unitário em kg |
-| `volume` | DECIMAL(10,2) | NULL | Volume unitário em m³ |
+| `volume` | DECIMAL(10,4) | NULL | Volume unitário em m³ (4 casas: itens pequenos como 0,0008 m³) |
 | *Constraint* | `ck_products_weight_non_negative`, `ck_products_volume_non_negative` | CHECK (>= 0 ou NULL) | Peso e volume nunca negativos |
 
 ### 4. `warehouses`
@@ -239,18 +239,26 @@ O `seed.sql` é **determinístico** (ids e datas fixos) e **idempotente** (`ON C
 
 **Logins** (senha de todos: `admin123`): `admin@warehouseflow.com` (ADMIN), `maria.gestora@warehouseflow.com` (GESTOR), `joao.operador@warehouseflow.com` (OPERADOR).
 
-**Voltar a demonstração ao estado original:** o Compose só executa `schema.sql` e `seed.sql` quando o volume do banco está vazio, então para recomeçar do zero:
+**Voltar a demonstração ao estado original:** o Compose só executa `schema.sql` e `seed.sql` quando o volume do banco está vazio (initdb), então para recomeçar do zero:
 
 ```bash
 docker compose down -v      # apaga o volume (todos os dados criados pela API)
 docker compose up --build -d
 ```
 
-Para **manter os dados** e só aplicar os ajustes de schema num banco existente:
+Para **manter os dados** num banco existente não é preciso fazer nada: a cada `docker compose up` o serviço
+one-shot **`migrate`** aplica `migrations/*.sql` em ordem (todos idempotentes) depois que o `db` fica *healthy*,
+e a `api` só sobe quando ele termina com sucesso. Em banco novo é um *no-op*. Para conferir:
 
 ```bash
-docker compose exec -T db psql -U warehouse -d warehouseflow -v ON_ERROR_STOP=1 -f /migrations/001_constraints.sql
-docker compose exec -T db psql -U warehouse -d warehouseflow -v ON_ERROR_STOP=1 -f /migrations/002_alinha_schema.sql
+docker compose ps -a            # migrate: "Exited (0)"
+docker compose logs migrate     # "aplicando /migrations/00N_...sql" ... "migrations ok"
+```
+
+Sem Docker (PostgreSQL local), aplique manualmente na mesma ordem:
+
+```bash
+for f in backend/database/migrations/*.sql; do psql -U postgres -d warehouseflow -v ON_ERROR_STOP=1 -f "$f"; done
 ```
 
 ## 📄 Relacionamentos: PDF e Mermaid
@@ -273,12 +281,28 @@ python scripts/gerar_pdf_relacionamentos.py
 | :--- | :--- |
 | `tests/test_schema_coerente.py` | O `schema.sql` aplicado num PostgreSQL real é igual aos modelos (tabelas, colunas, tipos, NOT NULL, PK, FK com `ON DELETE`, UNIQUE e CHECK); `optimization_runs.sql` é idêntico ao trecho do schema; o Compose monta só `schema.sql` e `seed.sql` |
 | `tests/test_seed_final.py` | Seed idempotente (rodado duas vezes), com contagens, status, estoque baixo e métricas de otimização coerentes, e sem colisão de ids nos próximos registros |
+| `tests/test_demo_seed.py` | `schema.sql` + `seed.sql` aplicam num PostgreSQL vazio e podem rodar de novo sem duplicar; healthcheck do Postgres via TCP |
+| `tests/test_sprint12_backend.py` | Volumes do seed cabem em `DECIMAL(10,4)`; migration 003 corrige banco antigo e é idempotente; dados persistem após reiniciar a conexão; Compose com `.env` opcional e serviço `migrate` |
 
 Os testes que usam banco exigem `TEST_DATABASE_URL` (um PostgreSQL **de teste**, ele usa um schema temporário e não toca no público); sem a variável eles são pulados:
 
 ```bash
-TEST_DATABASE_URL=postgresql+psycopg2://warehouse:warehouse@localhost:5433/warehouseflow_test pytest tests/test_schema_coerente.py tests/test_seed_final.py
+TEST_DATABASE_URL=postgresql+psycopg2://warehouse:warehouse@localhost:5433/warehouseflow_test pytest tests/test_schema_coerente.py tests/test_seed_final.py tests/test_demo_seed.py tests/test_sprint12_backend.py
 ```
+
+### Última validação num PostgreSQL limpo (01/12/2026)
+
+PostgreSQL 16, banco vazio, branch `feature/database-crud`:
+
+| Passo | Resultado |
+| :--- | :--- |
+| `schema.sql` | 11 tabelas criadas sem erro |
+| `seed.sql` (2 vezes) | Idempotente: roles 3, users 3, locations 5, products 5, stock 5, orders 6, order_items 9, tasks 4, optimization_runs 3 |
+| `migrations/001..003` (2 vezes) | Sem erro; no-op em banco novo |
+| `optimization_runs` | 17 colunas com tipos e NOT NULL do modelo; PK + `ix_optimization_runs_id` + `ix_optimization_runs_executed_at (DESC)`; média do seed = 14,67 de redução (25%) |
+| Gravação pela API | `POST /optimization/route/by-order` (pedido 1) grava 1 linha (`source = by-order`) |
+| Banco antigo sem a tabela | A API recria `optimization_runs` ao iniciar, com as mesmas 17 colunas e 2 índices |
+| `pytest` com `TEST_DATABASE_URL` | 313 passed, 1 skipped |
 
 ## Migrations (como evoluir o schema)
 
@@ -288,10 +312,13 @@ O projeto **não usa Alembic**: as mudanças de schema são **scripts SQL idempo
 | :--- | :--- |
 | `001_constraints.sql` | NOT NULL nas FKs, CHECKs de domínio e `ON DELETE RESTRICT` em `order_items.product_id` |
 | `002_alinha_schema.sql` | `locations.is_active` passa a `NOT NULL DEFAULT TRUE` (igual ao modelo) |
+| `003_volume_precisao.sql` | `products.volume` de `DECIMAL(10,2)` para `DECIMAL(10,4)` (antes 0,0008 virava 0,00) e recupera os volumes do seed |
+
+No Docker, o serviço `migrate` aplica todos automaticamente a cada `up`.
 
 Para uma mudança nova:
 
 1. Altere o `schema.sql` (bancos novos) **e** o modelo SQLAlchemy correspondente.
-2. Crie `migrations/00N_descricao.sql` idempotente (bancos já existentes).
+2. Crie `migrations/00N_descricao.sql` idempotente (bancos já existentes); o serviço `migrate` passa a aplicá-lo sozinho.
 3. Rode `pytest` com `TEST_DATABASE_URL`: o `tests/test_schema_coerente.py` acusa qualquer diferença entre `schema.sql` e modelos.
 4. Regenere o PDF: `python scripts/gerar_pdf_relacionamentos.py`.
